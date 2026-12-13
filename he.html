@@ -328,6 +328,7 @@ function checkin(st0, c) {
 
 </script>
 <script>
+const HAS_AUDIO = true;
 const U = STR.ui;
 const KEY = "move_pilot_v1_" + LANG;
 const $ = (s, r) => (r || document).querySelector(s);
@@ -499,7 +500,7 @@ function stepsFor(id) {
   let a = LESSONS[id].steps.slice();
   if (S.st.short) { const b = a.filter(s => s.short); if (b.length) a = b; }
   if (S.st.gentle) { const b = a.filter(s => !s.fast); if (b.length) a = b; }
-  return a.map(s => ({kind:s.kind, text:s[LANG], p:Math.round(s.p * (S.st.gentle && s.kind === "rest" ? 1.5 : 1))}));
+  return a.map(s => ({n:LESSONS[id].steps.indexOf(s), kind:s.kind, text:s[LANG], p:Math.round(s.p * (S.st.gentle && s.kind === "rest" ? 1.5 : 1))}));
 }
 function startLesson() {
   const id = PROGRAM[S.st.idx].id;
@@ -537,7 +538,7 @@ function enterStep(i) {
   run.i = i; run.paused = false; run.phase = "read"; render(); window.scrollTo(0, 0); lock();
   const s = run.steps[i];
   const count = extra => { run.phase = "count"; run.left = s.p + (extra || 0); tick(); };
-  if (speakStep(s.text, () => count(0))) setCd(U.listening);
+  if (speakStep(s.text, () => count(0), s.n)) setCd(U.listening);
   else count(Math.ceil(s.text.length / 16));      // no voice: add reading time to the pause
 }
 function setCd(t) { const e = $("#cd"); if (e) e.textContent = t; }
@@ -582,7 +583,20 @@ function pickVoice() {
     return m.find(v => v.lang.toLowerCase().replace("_", "-") === exact) || m[0] || null;
   } catch (e) { return null; }
 }
-function speakStep(text, done) {
+const CLIP = (() => { try { return new Audio(); } catch (e) { return null; } })();
+function playClip(n, done) {
+  if (!S.speak || !CLIP || typeof HAS_AUDIO === "undefined" || !HAS_AUDIO || n == null || n < 0) return false;
+  const token = run.token;
+  let fired = false;
+  const fin = () => { if (fired) return; fired = true; if (run && run.token === token && !run.paused) done(); };
+  CLIP.onended = fin;
+  CLIP.onerror = () => { if (fired || !run || run.token !== token) return; fired = true; if (!speakStep(run.steps[run.i].text, done, -1)) done(); };
+  CLIP.src = "audio/" + LANG + "/" + run.id + "-" + n + ".mp3";
+  const pr = CLIP.play(); if (pr && pr.catch) pr.catch(() => CLIP.onerror());
+  return true;
+}
+function speakStep(text, done, n) {
+  if (playClip(n, done)) return true;
   const v = S.speak && pickVoice();
   if (!v) return false;
   const token = run.token;
@@ -598,7 +612,7 @@ function speakStep(text, done) {
     return true;
   } catch (e) { return false; }
 }
-function cancelSpeech() { try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {} }
+function cancelSpeech() { try { if (CLIP) { CLIP.onended = CLIP.onerror = null; CLIP.pause(); } } catch (e) {} try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {} }
 async function lock() {
   try { if (run && !run.wl && navigator.wakeLock) { run.wl = await navigator.wakeLock.request("screen"); run.wl.addEventListener("release", () => { if (run) run.wl = null; }); } } catch (e) {}
 }
@@ -618,7 +632,7 @@ const ACTS = {
   qDone: finishQuestionnaire,
   path: () => go("path"),
   start: startLesson,
-  beginLesson: () => enterStep(0),
+  beginLesson: () => { try { if (CLIP && HAS_AUDIO) { CLIP.src = "data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"; CLIP.play().catch(() => {}); } } catch (e) {} enterStep(0); },
   prev: () => run && run.i > 0 && enterStep(run.i - 1),
   nextStep: () => run && enterStep(run.i + 1),
   pause: togglePause,
