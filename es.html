@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Movimiento suave para la espalda</title>
+<style>
+
+:root{--bg:#f2f4f0;--panel:#fbfcf9;--ink:#1d2a27;--mute:#566660;--line:#d3dad0;--accent:#2d6a64;--accent-ink:#fff;--warn:#7a4e0c;--warnbg:#f7ecd5;--urgent:#9b2c2c;--urgentbg:#fbe4e1;--quietbg:#e9eee8;
+ --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Arial Hebrew","Noto Sans Hebrew",sans-serif;--head:Georgia,"Iowan Old Style","Times New Roman",serif;color-scheme:light}
+html[lang=he]{--head:system-ui,-apple-system,"Segoe UI","Arial Hebrew",Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#121917;--panel:#19211f;--ink:#e6ece8;--mute:#a2b3ac;--line:#2e3b36;--accent:#6fb8ae;--accent-ink:#0e1513;--warn:#e8c27a;--warnbg:#2f2615;--urgent:#ffb4a8;--urgentbg:#3a1d19;--quietbg:#161e1c;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-block-size:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 var(--sans);-webkit-text-size-adjust:100%}
+#bar{position:sticky;inset-block-start:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;background:var(--panel);border-block-end:1px solid var(--line)}
+#bar[hidden]{display:none}
+#bar b{font-family:var(--head);font-size:1.05rem}
+#bar a{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:12px;color:var(--accent);font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:12px}
+main{max-inline-size:640px;margin-inline:auto;padding:20px 16px 64px}
+h1,h2{font-family:var(--head);font-weight:600;line-height:1.25;margin:.2em 0 .5em;text-wrap:balance}
+h1{font-size:1.75rem}h2{font-size:1.35rem}h3{font-size:1.05rem;margin:1.2em 0 .3em}h4{font-size:1rem;margin:1em 0 .2em}
+h1:focus,h2:focus{outline:none}
+p{margin:.3em 0 .9em}.lead{font-size:1.2rem}.help{color:var(--mute);font-size:.95rem;margin:.3em 0 .8em}.center{text-align:center}
+ul.plain{padding-inline-start:1.2em}ul.plain li{margin:.4em 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:.95rem;margin:0 0 12px}
+.stack{display:flex;flex-direction:column;gap:10px;margin-block:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;margin-block:12px}
+.grid.big{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+button,select{font:inherit;color:var(--ink)}
+button{font-weight:600;min-block-size:48px;padding:10px 18px;border:1px solid var(--line);background:var(--panel);border-radius:12px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.big{inline-size:100%;min-block-size:60px;font-size:1.2rem;margin-block:10px 4px}
+button.quiet{background:none;border:none;color:var(--mute);text-decoration:underline;display:block;margin:18px auto 0;min-inline-size:44px}
+button[disabled]{opacity:.45;cursor:default}
+button.opt{text-align:start;font-weight:500;padding:10px 14px}
+.grid button.opt{text-align:center;padding-inline:4px}
+button.opt[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,#bar a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+select{inline-size:100%;min-block-size:48px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;min-block-size:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer}
+.check input{inline-size:24px;block-size:24px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.tag{font-size:.75rem;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.tag.urgent{background:var(--urgentbg);color:var(--urgent);border:1px solid var(--urgent)}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-block-start:22px}
+.nav button.primary{min-inline-size:140px}
+.prog{block-size:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-block:6px 14px}
+.prog i{display:block;block-size:100%;background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){.prog i{transition:inline-size .4s}}
+
+ol.path{list-style:none;margin:12px 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.les{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.les .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.les .why{margin:.2em 0 0;font-size:.95rem}
+.les.next{border:2px solid var(--accent)}
+.les.deferred,.les.blocked{opacity:.6;background:var(--quietbg)}
+.les.done b{color:var(--mute)}
+.pill{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:2px 10px;color:var(--mute);white-space:nowrap}
+.pill.next{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pill.done{border-color:var(--accent);color:var(--accent)}
+.chairnote{font-size:.9rem;margin:.5em 0 0;padding-inline-start:10px;border-inline-start:3px solid var(--accent)}
+.lastline{color:var(--mute);margin-block:6px 10px}
+.stopcard{border-width:2px;border-color:var(--accent)}.stopcard.emerg{border-color:var(--urgent);background:var(--urgentbg)}
+.bigtext{font-size:1.3rem;margin:.2em 0}
+details.teacher{margin-block:26px 0;border:1px dashed var(--line);border-radius:12px;padding:4px 14px}
+details.teacher summary{cursor:pointer;min-block-size:44px;display:flex;align-items:center;font-weight:600;color:var(--mute)}
+.tbody{font-size:.9rem;padding-block-end:10px}.tbody ul{padding-inline-start:1.2em;margin:.3em 0}.tbody li{margin:.35em 0}
+
+.player .meta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:.95rem}
+.player .lname{text-align:end}
+.steptext{font-family:var(--head);font-size:clamp(1.35rem,5.2vw,1.75rem);line-height:1.5;margin:18px 0;min-block-size:7em}
+.count{font-variant-numeric:tabular-nums;font-size:1.6rem;text-align:center;color:var(--accent);min-block-size:2.2rem;margin-block-end:12px}
+.ctl{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-block-end:16px}
+.ctl button{padding-inline:6px}
+[dir=rtl] .arr{display:inline-block;transform:scaleX(-1)}
+.arr{font-size:1.3em;line-height:1}
+.player.rest{background:var(--quietbg);border-radius:16px;padding:14px 14px 18px;margin-inline:-6px}
+.player.rest .steptext{font-style:italic;color:var(--mute);font-size:clamp(1.2rem,4.6vw,1.45rem)}
+.restlabel{margin:12px 0 0;text-align:center;letter-spacing:.08em;color:var(--mute);font-size:.9rem}
+@media (max-width:400px){.ctl button{font-size:.95rem}}
+
+</style>
+</head>
+<body>
+<header id="bar" hidden><b id="appname"></b><a href="#" id="pathlink"></a></header>
+<main id="app" aria-live="polite"></main>
+<script>
+const LANG = "es";
+const LESSONS = {"head":{"min":10,"tags":["back","flexion"],"maxPain":null,"minBetter":null,"optional":false,"es":{"title":"Levantar la cabeza: la zona lumbar se suelta","why":"Levantar la cabeza muy poco y muy despacio enseña a la zona lumbar a soltarse mientras la cabeza sube.","pos":"Acostado boca arriba, rodillas dobladas y pies apoyados en el suelo.","credit":""},"chair":null,"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes imaginar un movimiento en vez de hacerlo."},"steps":[{"kind":"scan","p":15,"short":true,"es":"Acuéstate boca arriba. Dobla las rodillas y apoya los pies en el suelo. Entrelaza los dedos detrás de la cabeza, con los codos descansando en el suelo. Siente cómo descansa tu zona lumbar sobre el suelo."},{"kind":"move","p":50,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Con las manos, levanta la cabeza muy despacio, solo un poquito, y bájala otra vez. Menos de lo que puedes. No levantes todo lo que puedes. ¿Las manos lo hacen más fácil o más difícil?"},{"kind":"move","p":50,"short":true,"es":"Ahora levanta la cabeza sin usar los codos para nada. Los brazos se quedan en el suelo. Despacio, y solo un poco. ¿Es más fácil?"},{"kind":"move","p":60,"short":true,"es":"Ahora levanta los codos y acércalos un poco entre sí, y deja que las manos levanten la cabeza. Cada vez un poco menos. Un poco más feo, un poco menos eficiente, pero con calma. No hagas nada más. ¿Encuentras partes de tu cuerpo que se apoyan en el suelo más que antes? ¿El pecho, la zona lumbar?"},{"kind":"rest","p":40,"short":true,"es":"Estira las piernas y descansa. Deja los brazos donde quieran. Fíjate si cambió algo en la forma en que te apoyas en el suelo."},{"kind":"move","p":40,"es":"Dobla otra vez las rodillas, manos detrás de la cabeza. Levanta la cabeza con los codos más cerca, todavía más despacio. Quédate quieto entre un movimiento y otro. No te apures como un burro al que pinchan con un clavo. Esa prisa tiene que salir de la cabeza antes de que el cuerpo pueda mejorar."},{"kind":"move","p":40,"es":"Ahora suelta el aire mientras la cabeza sube. ¿Dónde notas que estás soltando el aire? ¿El aire tibio en el labio de arriba, las costillas, el estómago? Luego inspira mientras la cabeza sube. ¿Dónde lo notas ahora? Hay muchas maneras de saberlo."},{"kind":"move","p":50,"fast":true,"es":"Haz un pequeño espacio entre la zona lumbar y el suelo, justo para que pase un ratoncito. No levantes la pelvis. No muevas las piernas. Mantén el espacio y levanta la cabeza. ¿Qué pasa en la zona lumbar? Baja, aunque habías decidido mantenerla arriba. Luego olvida la zona lumbar y levanta la cabeza. ¿Sube con menos esfuerzo?"},{"kind":"rest","p":40,"es":"Estira las piernas y descansa. Deja que la zona lumbar baje sola al suelo."},{"kind":"move","p":40,"es":"Dobla las rodillas. Entrelaza los dedos al revés, con el otro dedo arriba. Hay que pensarlo un poco. Levanta la cabeza con suavidad y un poco. ¿Es diferente de la primera manera?"},{"kind":"move","p":50,"fast":true,"es":"Deja que la mano izquierda levante la cabeza, con el codo izquierdo yendo entre las rodillas. Dos o tres veces, pequeño. Luego pon la mano en el suelo y levanta solo la cabeza. ¿Llega a la misma altura sin la mano? Después lo mismo con la mano derecha."},{"kind":"rest","p":35,"short":true,"es":"Estira las piernas y descansa. Siente cómo descansan ahora tu cabeza y tu espalda."},{"kind":"test","p":40,"short":true,"es":"Dobla otra vez las rodillas, manos detrás de la cabeza, los codos un poco más cerca. Levanta la cabeza despacio y solo un poco, como al principio. ¿Es más fácil ahora? ¿Hay más calma en la zona lumbar?"},{"kind":"scan","p":30,"es":"Acuéstate con los brazos a lo largo del cuerpo. Solo piensa en levantar la cabeza y en levantar las rodillas. No te muevas. ¿La zona lumbar toca el suelo sin que hagas nada? No metas la mano debajo para comprobarlo."},{"kind":"stand","p":30,"short":true,"es":"Rueda hacia un lado y levántate despacio hasta quedar de pie. Quédate un momento y observa. Luego camina unos pasos. ¿Cómo sientes la espalda y la cabeza?"}]},"shoulders_pelvis":{"min":12,"tags":["back","flexion"],"maxPain":null,"minBetter":null,"optional":false,"es":{"title":"Hombros y pelvis se encuentran","why":"Un movimiento diminuto de hombros y pelvis uno hacia el otro ayuda a que la parte media de la columna se suelte.","pos":"Acostado boca arriba, piernas estiradas, brazos a lo largo del cuerpo.","credit":""},"chair":null,"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes imaginar un movimiento en vez de hacerlo."},"steps":[{"kind":"scan","p":20,"short":true,"es":"Acuéstate boca arriba, piernas estiradas, brazos a lo largo del cuerpo, la cabeza apoyada en el suelo. Fíjate dónde tu cuerpo toca el suelo y dónde no. Fíjate en la zona lumbar."},{"kind":"move","p":55,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Haz el movimiento más pequeño que puedas con los dos hombros, de modo que apenas empiecen a despegarse del suelo. La cabeza se queda atrás. Despacio. Sin movimientos grandes para demostrar que lo haces bien."},{"kind":"move","p":45,"short":true,"es":"Ahora piensa en el punto en la base del cuello, entre los omóplatos. Haz que ese punto se separe del suelo. No aprietes la cabeza contra el suelo. ¿Con qué lo haces? ¿Con los pies? ¿Con el estómago? ¿Dónde?"},{"kind":"move","p":45,"short":true,"es":"Ahora el mismo movimiento con la pelvis. Inclínala un poquito hacia los hombros, como si el hueso del pubis subiera. No empujes con los pies. Pequeño, y no tiene que salir bien enseguida."},{"kind":"move","p":55,"short":true,"es":"Ahora los dos juntos, como si los hombros y la pelvis fueran a encontrarse. Todo lo demás queda flojo. Con tanta suavidad que no levantas el peso de las piernas. Siente que las piernas no están conectadas a la pelvis."},{"kind":"rest","p":35,"short":true,"es":"Descansa. Quédate quieto y suéltalo todo. Fíjate qué cambió en la forma en que estás acostado."},{"kind":"move","p":45,"es":"Ahora presiona suavemente la nuca contra el suelo mientras los hombros suben. Siente que lo que se mueve es la columna, no los hombros que van hacia delante. Luego deja de presionar con la cabeza. Solo hombros y pelvis uno hacia el otro, despacio, en silencio. Deja de ponerte tan serio."},{"kind":"move","p":40,"es":"Ahora presiona los dos talones contra el suelo, una presión mínima, y al mismo tiempo levanta los hombros e inclina la pelvis. La cabeza queda floja, como si no tuviera nada que ver."},{"kind":"move","p":55,"es":"Ahora presiona solo el pie derecho contra el suelo, una presión mínima, e inclina. Siente cómo el movimiento se vuelve diagonal: la cadera derecha va hacia el hombro izquierdo. Deja que la cabeza ruede hacia donde quiera. Tan pequeño que sea fácil no hacerlo. No es un ejercicio."},{"kind":"rest","p":35,"es":"Descansa. Deja las piernas estiradas. Siente tu respiración sin cambiarla."},{"kind":"move","p":55,"short":true,"es":"Ahora otra vez el movimiento simple: los dos hombros y la pelvis uno hacia el otro, muy pequeño. ¿Sientes algo más claro en la zona lumbar y a lo largo de la columna? ¿Dónde la columna todavía no se mueve?"},{"kind":"move","p":45,"fast":true,"es":"Ahora solo piénsalo. Empuja el suelo con la pierna izquierda en tu pensamiento, y mueve el hombro derecho hacia la cadera izquierda. Nadie debería ver ningún movimiento. Luego el otro lado."},{"kind":"move","p":55,"es":"Ahora la diagonal, una décima parte de lo que puedes. Hombro derecho hacia la cadera izquierda, luego hombro izquierdo hacia la cadera derecha. Deja que la cabeza ruede a derecha e izquierda, y que ella decida qué hombro sube. Despacio."},{"kind":"rest","p":40,"short":true,"es":"Descansa con las piernas estiradas. Fíjate cómo descansa ahora tu espalda en el suelo. ¿Es diferente el suelo bajo la zona lumbar?"},{"kind":"test","p":50,"short":true,"es":"Una vez más, el primer movimiento: los dos hombros y la pelvis uno hacia el otro, lo más pequeño que puedas. Compáralo con el principio. ¿Es más ligero? ¿Está el pecho más blando?"},{"kind":"stand","p":40,"short":true,"es":"Rueda hacia un lado y levántate despacio. Ponte de pie y observa antes de moverte. Luego camina a tu propio ritmo. No andes con cuidado. ¿Cómo sientes el pecho? ¿Cómo sientes la espalda?"}]},"clock":{"min":12,"tags":["back"],"maxPain":null,"minBetter":null,"optional":false,"es":{"title":"El reloj pélvico","why":"Una pelvis que se mueve con claridad en todas las direcciones le pide menos a la zona lumbar.","pos":"Acostado boca arriba, rodillas dobladas y pies apoyados en el suelo.","credit":""},"chair":{"es":"En una silla: siéntate cerca del borde, pies planos, manos sobre los muslos. Imagina el reloj en el asiento bajo tu pelvis y balancéate y haz círculos igual, muy pequeños."},"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes imaginar el reloj en vez de moverlo."},"steps":[{"kind":"scan","p":20,"short":true,"es":"Acuéstate boca arriba, rodillas dobladas, pies en el suelo, cómodamente separados. Imagina un reloj en el suelo bajo tu pelvis. Las doce están hacia tu cabeza y las seis hacia tus pies. Las tres están a tu derecha. Fíjate cómo descansa tu zona lumbar."},{"kind":"move","p":70,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Balancea despacio la pelvis hacia las doce y de vuelta hacia las seis. Con suavidad. No hagas nada más. Las piernas y el pecho se quedan tranquilos."},{"kind":"move","p":45,"short":true,"es":"Ahora pon el peso en el lado derecho de la pelvis, luego en el izquierdo. Piensa en el muslo derecho yendo al suelo, luego el izquierdo. Despacio. Pequeño."},{"kind":"move","p":60,"short":true,"es":"Ahora haz un círculo lento con la pelvis, en el sentido del reloj: doce, una, dos, tres, cuatro, cinco, seis, y sigue. Tan despacio que marques cada hora con claridad. Pequeño. ¿El círculo se siente redondo, o tiene esquinas?"},{"kind":"move","p":60,"es":"Ahora solo de las doce a las dos, y de vuelta exactamente por el mismo camino. Luego de las doce a las tres, y de vuelta. Ir y volver marcan las mismas horas en los mismos lugares. Nada entre medias. Esto pide precisión."},{"kind":"rest","p":40,"short":true,"es":"Estira las piernas y descansa. ¿Es distinta ahora la zona lumbar sobre el suelo? No hagas nada de lo que conoces como respirar. Deja que respire solo."},{"kind":"move","p":60,"es":"Dobla otra vez las rodillas. Ahora ve hacia el otro lado: doce, once, y de vuelta. Luego doce, once, diez, nueve, y de vuelta. Añade una hora cada vez, despacio. Fíjate que la punta de la nariz también hace un pequeño círculo, sin que lo hagas a propósito."},{"kind":"move","p":55,"fast":true,"es":"Ahora haz círculos con la pelvis en las dos direcciones, un poco más rápido y más simple, a tu propio ritmo. Cuatro o seis veces hacia un lado, luego hacia el otro. Siempre pequeño. ¿Las piernas hacen algo?"},{"kind":"rest","p":50,"es":"Estira las piernas y descansa. Fíjate en tu respiración, tu espalda, tus piernas."},{"kind":"move","p":60,"es":"Dobla las rodillas. Ahora la cabeza. Dibuja un círculo muy pequeño con la punta de la nariz, despacio, tan pequeño que la cabeza no se deslice en el suelo. ¿Puedes hacerlo sin que la pelvis se mueva un poco? No se puede mover la cabeza sin la pelvis, ni la pelvis sin la cabeza."},{"kind":"move","p":60,"fast":true,"es":"Ahora deja que la pelvis vaya a las tres y se quede ahí. La cabeza va a las nueve. Luego detén todo, y deja que las dos vuelvan al centro. Hazlo varias veces. No intentas girar al otro lado. Solo te detienes. Si quieres lograrlo ya, no puedes."},{"kind":"rest","p":40,"short":true,"es":"Estira las piernas y descansa. Deja que la pelvis y la cabeza descansen tranquilas."},{"kind":"test","p":45,"short":true,"es":"Dobla las rodillas. Balancea la pelvis despacio entre las doce y las seis, como al principio. ¿Es más claro ahora? ¿Las piernas no hacen nada? ¿La cabeza se queda quieta?"},{"kind":"stand","p":40,"short":true,"es":"Rueda hacia un lado y levántate despacio. Camina unos pasos. Siente la pelvis debajo de ti. ¿Tienes las caderas más libres? ¿Dónde está tu cabeza?"}]},"swivel":{"min":12,"tags":["sitting","rotation"],"maxPain":null,"minBetter":null,"optional":false,"es":{"title":"Girar sobre los glúteos","why":"La pelvis aprende a girar bajo ti mientras estás sentado, y así la espalda no tiene que hacer todo el giro.","pos":"Sentado en el suelo, rodillas dobladas, pies apoyados, una mano en el suelo a tu lado.","credit":""},"chair":{"es":"En una silla: siéntate cerca del borde, pies planos, una mano en el asiento a tu lado. Gira las dos rodillas y la pelvis un poco hacia un lado y de vuelta, luego hacia el otro lado, muy pequeño y lento."},"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes imaginar un movimiento en vez de hacerlo."},"steps":[{"kind":"scan","p":20,"short":true,"es":"Siéntate en el suelo, sobre una manta doblada si quieres. Dobla las rodillas y apoya los pies en el suelo. Pon las manos en el suelo detrás de ti. Siente los dos huesos sobre los que te sientas."},{"kind":"move","p":75,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Deja que las dos rodillas viajen despacio hacia la derecha, un trecho corto, y vuelvan. Más pequeño y más lento es mejor para una espalda dolorida. Que la vuelta tenga la misma calidad que la ida. Muchas veces."},{"kind":"move","p":50,"short":true,"es":"Ahora pon la mano izquierda en el suelo cerca de la nalga izquierda y apóyate en ella. Haz el mismo movimiento hacia la derecha. ¿Cuánto tienen que irse la cabeza y los hombros hacia la izquierda para mantenerte en equilibrio?"},{"kind":"move","p":65,"short":true,"es":"Ahora piensa en tu hueso izquierdo de sentarte como una bisagra, y gira sobre él. Las rodillas van a la derecha y tu cuerpo gira. No te inclines hacia atrás. Mantenlo pequeño, es suficiente."},{"kind":"rest","p":45,"short":true,"es":"Acuéstate boca arriba, piernas estiradas o rodillas dobladas, lo que sea cómodo. Descansa. Piensa cómo podrías hacerlo la próxima vez para que se sienta como girar. ¿Qué tienen que ver la cabeza, los ojos y la respiración?"},{"kind":"move","p":70,"es":"Siéntate de nuevo como te resulte cómodo. Gira otra vez sobre el hueso izquierdo, un poco más lejos. ¿Tus ojos siguen girando, o se detienen en algún lugar y empiezan otra vez? Deja que acompañen el movimiento."},{"kind":"move","p":55,"es":"Ahora hazlo mal a propósito. Comete errores. Que sea torpe y pequeño. Luego hazlo otra vez, y mira cómo mejora solo."},{"kind":"rest","p":50,"es":"Acuéstate boca arriba y descansa. Solo piensa en el giro, y hazlo un poco más bonito en tu mente."},{"kind":"move","p":80,"es":"Siéntate. Apóyate en la mano derecha y deja que las rodillas vayan un poco a la izquierda. Luego cambia: apóyate en la mano izquierda, rodillas a la derecha. Haz un movimiento pequeño y lento de lado a lado. ¿Qué haces primero? ¿Cuándo respiras? ¿Cuándo cambian de lugar las manos?"},{"kind":"move","p":65,"fast":true,"es":"Sigue con el giro, despacio. En cualquier momento podrías detenerte, donde estés. Sigue respirando: si aguantas la respiración, no puedes parar. Busca los lugares donde no podrías parar, y cambia la manera de hacerlo para que puedas."},{"kind":"rest","p":45,"short":true,"es":"Acuéstate boca arriba y descansa. ¿Cómo descansan ahora las caderas, las piernas y los hombros en el suelo? ¿La zona lumbar descansa distinto?"},{"kind":"test","p":55,"short":true,"es":"Siéntate una vez más, mano izquierda en el suelo. Deja que las rodillas vayan a la derecha, pequeño y lento, y de vuelta, como al principio. Luego el otro lado. ¿Es más fácil? ¿Los dos lados se sienten igual?"},{"kind":"stand","p":35,"short":true,"es":"Levántate despacio. Camina un rato. Fíjate en las caderas y en la espalda al caminar. ¿Giran las caderas con más facilidad?"}]},"elbow_knee":{"min":12,"tags":["back","flexion"],"maxPain":5,"minBetter":null,"optional":false,"es":{"title":"Codo hacia la rodilla, sin tocar","why":"El pensamiento fácil de casi tocar enseña al frente del cuerpo a plegarse sin empujar la espalda.","pos":"Acostado boca arriba, rodillas dobladas, pies apoyados, manos detrás de la cabeza.","credit":""},"chair":null,"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes solo imaginar el movimiento. La cabeza puede quedarse en el suelo."},"steps":[{"kind":"scan","p":20,"short":true,"es":"Acuéstate boca arriba. Dobla las rodillas y apoya los pies en el suelo. Pon las manos detrás de la cabeza, no sobre la nuca. Deja que los codos descansen. Fíjate cómo descansa tu espalda."},{"kind":"move","p":80,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Levanta despacio la rodilla derecha hacia el codo derecho, y deja que el codo vaya un poco hacia la rodilla. No toques. El pensamiento de tocar es suficiente. La cabeza puede quedarse en el suelo. Fíjate en la facilidad."},{"kind":"move","p":65,"short":true,"es":"Ahora lo mismo con la izquierda. La rodilla izquierda hacia el codo izquierdo, despacio, sin tocar. Solo hasta donde llegues sin tocar. No fuerces. ¿No tocar queda más cerca que antes?"},{"kind":"move","p":70,"short":true,"es":"Ahora levanta la rodilla izquierda y deja el pie derecho en el suelo. Deja que el codo derecho vaya hacia la rodilla izquierda, despacio. No toques, a menos que toque a pesar tuyo. No presiones. Presionar solo da dolor y tirantez en la espalda."},{"kind":"rest","p":50,"short":true,"es":"Estira las piernas y descansa. Sé tan cuidadoso contigo como lo serías con un amigo. Fíjate cómo descansa tu espalda."},{"kind":"move","p":65,"es":"Dobla otra vez las rodillas. Ahora juega. Codo derecho hacia la rodilla izquierda, codo izquierdo hacia la rodilla derecha, los dos codos hacia las dos rodillas, como quieras. No intentes lograrlo. Solo observa la calidad de casi tocar. Pequeño y lento."},{"kind":"move","p":60,"es":"Ahora solo imagínalo. El codo derecho tocando la rodilla derecha, y la rodilla sintiendo el codo. Sin movimiento. ¿Hacia dónde van tus ojos? ¿Te apoyas un poco más sobre el lado derecho?"},{"kind":"rest","p":55,"es":"Estira las piernas y descansa. No hagas nada."},{"kind":"move","p":75,"fast":true,"es":"Dobla las rodillas. Levanta la rodilla derecha hacia el codo derecho y mantenla ahí. Ahora rueda un poquito hacia la derecha y vuelve. Rueda, no te caigas. Solo hasta donde puedas volver, respirando todo el tiempo. Luego lo mismo hacia el otro lado."},{"kind":"rest","p":50,"es":"Estira las piernas y descansa. Deja que tu espalda se extienda en el suelo."},{"kind":"test","p":65,"short":true,"es":"Dobla las rodillas, manos detrás de la cabeza. Levanta la rodilla derecha hacia el codo derecho, sin tocar. Luego la izquierda. ¿Cómo es no tocar ahora? ¿Más cerca, más fácil, más tranquilo que al principio?"},{"kind":"stand","p":35,"short":true,"es":"Rueda hacia un lado y levántate despacio. De pie, camina un poco. Fíjate en la espalda y en las caderas al caminar."}]},"worm":{"min":14,"tags":["stomach","back","extension","flexion"],"maxPain":4,"minBetter":2,"optional":true,"es":{"title":"Deshacer la tensión de la espalda: el gusano","why":"Un trabajo diminuto boca abajo y luego lo contrario boca arriba enseña a la zona lumbar a soltarse.","pos":"Acostado primero boca abajo, luego boca arriba.","credit":""},"chair":null,"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos, y puedes imaginar un movimiento en vez de hacerlo. Haz un poco menos de trabajo y un poco más de pensamiento."},"steps":[{"kind":"move","p":55,"short":true,"es":"Acuéstate boca abajo, brazos a lo largo del cuerpo, palmas hacia arriba, la cara girada hacia la derecha. Mantén el movimiento pequeño. Si algo duele, detente y haz menos. Presiona despacio la mano derecha contra el suelo. Luego deja que el hombro derecho se levante un poco, luego la pierna derecha, luego la cabeza. Una parte a la vez. No arregles la respiración. Deja que siga al movimiento."},{"kind":"move","p":45,"short":true,"es":"Descansa. Ahora lo mismo a la izquierda. La cara hacia la izquierda. Presiona la mano izquierda, luego el hombro, la pierna y la cabeza. Pequeño. Haz menos y piensa un poco más."},{"kind":"move","p":65,"fast":true,"es":"Descansa. Ahora apoya la barbilla en el suelo. Presiona las dos manos y levanta cabeza y hombros, solo un poquito. Tan poco que solo una hoja de papel bajo la barbilla podría salir. Tan fácil que podrías hacerlo un millón de veces. Veinte veces, despacio. Incluso esto es un gran trabajo para la espalda. Si levantaste más, haz menos."},{"kind":"rest","p":50,"short":true,"es":"Ahora gírate boca arriba y descansa, piernas estiradas. Fíjate cómo descansa la zona lumbar en el suelo. Probablemente descansa peor que de costumbre. Esta tensión escondida se quedaría horas si la dejaras. Los próximos pasos la deshacen."},{"kind":"move","p":65,"short":true,"es":"Dobla las rodillas y apoya los pies en el suelo. Entrelaza los dedos detrás de la cabeza. Levanta un poco la cabeza y deja que la pelvis suba con ella. Luego descansa. Ahora levanta la cadera derecha junto con el hombro izquierdo y la cabeza, solo un poco. Descansa. Luego la otra diagonal. ¿Qué hacen la zona lumbar y el pecho?"},{"kind":"move","p":60,"short":true,"es":"La misma posición. Levanta un poco cabeza, hombros y pelvis juntos, y haz de toda la columna un arco suave. Balancea el arco con suavidad. Luego deja que una pierna no haga nada. Ni presionar, ni levantar. Luego la otra pierna."},{"kind":"rest","p":50,"short":true,"es":"Estira las piernas y descansa. Fíjate cómo toca ahora el suelo la zona lumbar. ¿Mejor que antes?"},{"kind":"move","p":60,"fast":true,"es":"Gírate otra vez boca abajo. Levanta despacio la pierna derecha, un levantamiento diminuto, muchas veces. Tan pequeño que podrías hacerlo cien mil veces. Sin sacudidas rápidas. ¿Aguantas la respiración? ¿Hacia dónde gira la cabeza sola? Luego descansa, y la pierna izquierda."},{"kind":"rest","p":50,"es":"Descansa boca arriba, rodillas dobladas o piernas estiradas. ¿Cómo descansan ahora la zona lumbar y las piernas? Sin prisa."},{"kind":"move","p":55,"es":"Dobla las rodillas. Entrelaza los dedos detrás de la cabeza, de la manera poco habitual. Ahora solo imagínalo. Imagina que levantas la cabeza y las rodillas. Luego el codo derecho hacia la rodilla izquierda. Luego la otra diagonal. No te muevas. Solo piénsalo. Siente cómo la zona lumbar se alarga y descansa mejor."},{"kind":"rest","p":40,"es":"Estira las piernas y descansa. Deja que tu espalda se ensanche sobre el suelo."},{"kind":"move","p":75,"fast":true,"es":"Gírate boca abajo, la cara hacia un lado. Lleva el hueso del pubis un poco hacia delante en el suelo, luego levanta y baja cabeza y hombros, y avanza un poquito como un gusano. Las rodillas no se abren ni giran. Sin ambición: si avanzas a propósito, no es un gusano. Si tu espalda está delicada, haz un poco menos de trabajo y un poco más de pensamiento."},{"kind":"rest","p":50,"es":"Descansa boca arriba. ¿Cómo descansan ahora la zona lumbar y las piernas? ¿Se separó otra vez del suelo? Mira lo sensibles que somos a algo así."},{"kind":"move","p":65,"es":"Ahora el gusano boca arriba. Palmas en el suelo. Avanza un poquito hacia la cabeza, luego en diagonal: primero un hombro y un lado de la pelvis, luego el otro. No empujes con las piernas. No intentes ir más rápido. Si quieres velocidad, toma un coche."},{"kind":"test","p":50,"short":true,"es":"Estira las piernas y descansa. Compara con el momento en que te giraste por primera vez boca arriba. ¿Cómo descansa ahora la zona lumbar? ¿Toca mejor el suelo?"},{"kind":"stand","p":35,"short":true,"es":"Rueda hacia un lado y levántate despacio. Camina hacia delante y hacia atrás. Fíjate en los hombros, los pies, la respiración. Ligereza o pesadez. Y dónde está tu cabeza."}]},"hip_back":{"min":10,"tags":["standing"],"maxPain":null,"minBetter":null,"optional":false,"es":{"title":"De pie, una cadera va hacia atrás","why":"Esto lleva la nueva libertad a estar de pie y a caminar, donde termina el camino.","pos":"De pie cerca de una pared o una silla firme, pies un poco separados.","credit":""},"chair":{"es":"Si estar de pie es difícil, sujeta con una mano el respaldo de una silla firme todo el tiempo, o haz los primeros pasos como movimientos pequeños sentado al borde de una silla."},"gentle":{"es":"Modo suave: menos repeticiones, descansos más largos acostado, y puedes imaginar el movimiento en vez de hacerlo. Quédate cerca de la pared o la silla."},"steps":[{"kind":"scan","p":20,"short":true,"es":"Ponte de pie cerca de una pared o una silla firme, para poder tocarla cuando quieras. Pies un poco separados, no muy abiertos. Brazos colgando. Siente tu peso sobre los pies y cómo estás de pie."},{"kind":"move","p":60,"short":true,"es":"Mantén el movimiento pequeño. Si algo duele, detente. Pon un dedo en el pliegue de la ingle izquierda. Dobla con suavidad la cadera izquierda, de modo que la pelvis vaya hacia atrás, y sube otra vez. Tan suave y ligero como puedas. No gires todo el cuerpo. Siente lo ligero que es subir."},{"kind":"move","p":50,"short":true,"es":"Hazlo otra vez, más despacio. Sube solo hasta el punto en que se siente ligero. No pases de ese punto. Después de él sientes esfuerzo en el estómago y en la espalda. Fíjate dónde es ligero."},{"kind":"move","p":55,"short":true,"es":"Ahora levanta el brazo derecho hacia el techo mientras subes. Levántalo a tu manera, sin estirarlo. No muevas la mano: baja porque baja tu cuerpo. ¿Sube el brazo con facilidad? Luego hazlo una vez más con el brazo abajo. ¿La ligereza es la misma?"},{"kind":"move","p":45,"fast":true,"es":"Ahora solo imagínalo. Imagina que lanzas una bola pesada hacia delante y arriba. Ve hacia atrás con la cadera, y deja que el lanzamiento suba desde tus pies, por las piernas, la pelvis y la columna. El brazo no hace nada."},{"kind":"rest","p":50,"short":true,"es":"Acuéstate boca arriba, piernas estiradas. Descansa. Fíjate cómo estás sobre el suelo ahora. Un esfuerzo tan pequeño puede cambiar toda la organización del cuerpo."},{"kind":"move","p":35,"es":"Rueda hacia un lado y levántate muy despacio hasta estar de pie, cerca de tu pared o tu silla."},{"kind":"move","p":55,"short":true,"es":"Ahora el lado derecho. Pon un dedo en el pliegue de la ingle derecha y empuja con suavidad para que la cadera derecha se doble y la pelvis vaya hacia atrás. No gires la pelvis. Llévala hacia atrás. Pequeño y ligero."},{"kind":"move","p":55,"es":"Ve un poco más atrás que antes, siempre despacio. No levantes el talón izquierdo a propósito. Mira qué hace solo cuando vas más lejos. No separes mucho los pies. Quédate cerca de la pared o la silla."},{"kind":"move","p":50,"es":"Deja que el talón izquierdo levantado gire solo mientras la cadera derecha va más y más atrás. Gira de una manera que nunca lograrías a propósito. Si lo haces rápido, no funciona. Despacio. Sujétate a la pared o a la silla si lo necesitas."},{"kind":"rest","p":50,"short":true,"es":"Acuéstate boca arriba y descansa. Cuanto más descansas, menos esfuerzo haces. Fíjate en las caderas, la espalda, el suelo."},{"kind":"move","p":50,"fast":true,"es":"Levántate despacio cerca de la pared o la silla. Ahora con el brazo izquierdo, otra vez el lanzamiento de la bola en tu mente. Ve atrás con la cadera, y el lanzamiento sale de los pies. El brazo no hace nada. Deja que la mano baje despacio."},{"kind":"test","p":50,"short":true,"es":"Ahora dobla otra vez la cadera izquierda hacia atrás, como al principio, pequeño y ligero. Luego la derecha. Compara los dos lados, y compara con el principio. ¿Subir es más ligero?"},{"kind":"stand","p":40,"short":true,"es":"Quédate de pie y luego camina despacio por la habitación. No andes con cuidado. Fíjate en las caderas, la espalda, los pies, y dónde está tu cabeza. Aquí llevan todas las lecciones."}]}};
+</script>
+<script>
+const STR = {
+ui: {
+ appName: "Camino para la espalda", myPath: "Mi camino",
+ welcomeTitle: "Lecciones suaves para la parte baja de la espalda",
+ welcomeLead: "Lecciones de movimiento lentas y pequeñas. No son ejercicio: se trata de sentir y de dejar que la espalda aprenda a soltarse.",
+ welcomeBullets: ["Esto no es un consejo médico ni un tratamiento.", "Si algo duele, para. Nunca fuerces el movimiento.", "Primero unas preguntas cortas, y luego el camino se arma para ti: una lección a la vez."],
+ pilotNote: "Versión piloto. Lo que respondas se queda solo en este dispositivo. Tu opinión nos ayuda a mejorarla.",
+ begin: "Empezar", back: "Atrás", next: "Continuar",
+ qOf: (n, t) => "Pregunta " + n + " de " + t,
+ q0: "¿Cuánto te duele ahora?", q0hint: "0 es nada de dolor, 10 es el peor dolor imaginable.",
+ q1: "¿Cuántos minutos tienes hoy?", minShort: "min",
+ q2: "¿Qué empeora tu dolor?", q2hint: "Marca lo que corresponda. Si nada, sigue adelante.",
+ q3: "¿Dónde prefieres hacer las lecciones?", floor: "En el suelo (acostado en una colchoneta o alfombra)", chair: "En una silla o en la cama", q3hint: "Si eliges silla, te mostraré cómo hacer cada lección en la silla cuando se pueda.",
+ q4: "¿Tienes alguna de estas señales de alerta?", q4hint: "Marca las que tengas ahora o hayas tenido hace poco. Si no tienes ninguna, sigue adelante.", urgent: "urgente",
+ seePath: "Ver mi camino",
+ pathTitle: "Mi camino",
+ modeGentle: "Modo suave: menos pasos rápidos, descansos más largos.",
+ modeShort: "Versión corta: solo los pasos principales, para menos de 12 minutos.",
+ lastTime: "La última vez:",
+ finishedT: "Terminaste el camino", finishedB: "No quedan más lecciones por ofrecer. Puedes repetir las que más te gustaron y comentar el camino con un maestro.",
+ startNext: "Empezar la siguiente lección", stopHint: "Puedes parar en cualquier momento. Si algo duele, para.",
+ status: {next: "siguiente", done: "hecha", later: "más adelante", waiting: "en espera", deferred: "aplazada", blocked: "bloqueada"},
+ about: n => "unos " + n + " min", reoffered: "Se te ofrece otra vez: para ante la primera molestia.",
+ stop: {
+  emergency: {t: "Busca atención médica ahora", b: ["Lo que marcaste puede ser una urgencia. Llama ya a tu número de emergencias (por ejemplo 112 o 911) o ve a urgencias.", "Esta app no puede ayudarte con esto y no te daremos lecciones. No esperes."]},
+  red: {t: "Primero ve a un médico", b: ["Lo que marcaste conviene que lo revise un médico antes de hacer movimientos.", "Por eso no empezamos el camino. Cuando te hayan revisado y te digan que puedes, vuelve y empieza otra vez."]},
+  pain: {t: "Hoy no, con este dolor", b: ["Con un dolor de 9 o 10, lo mejor es no hacer lecciones. Descansa y consulta a un profesional de la salud.", "Cuando el dolor baje y estés mejor, vuelve a empezar."]},
+  none: {t: "Por ahora no hay una lección adecuada", b: ["Con lo que respondiste, todas las lecciones están aplazadas o en espera. No queremos que hagas algo que te empeore.", "Habla con un maestro de movimiento: puede armarte un camino a tu medida."]},
+  refer: {t: "Hagamos una pausa", b: ["El dolor empeoró en dos de los últimos cuatro chequeos. El camino queda en pausa.", "Por favor, habla con un profesional de la salud o con un maestro antes de seguir. Nada de esta app lo reemplaza."]}
+ },
+ teacherT: "Para el maestro", teacherIntro: "Las reglas del motor que se activaron y el registro de cada chequeo, para ver por qué el camino es como es.",
+ tNone: "Nada todavía.", tStart: "Reglas al empezar (cuestionario)", tChecks: "Chequeos",
+ tCheck: (n, title, dec) => "Chequeo " + n + ": " + title + " → " + dec, tState: "Estado actual",
+ tMode: (g, s, b, p) => "Modo suave: " + (g ? "sí" : "no") + ". Versión corta: " + (s ? "sí" : "no") + ". Chequeos mejores: " + b + ". Dolor anterior: " + p + ".",
+ tHistory: "Historial (W peor, S igual, B mejor):",
+ decision: {BETTER: "mejor", WORSE: "peor", SAME: "igual", STOP: "detener", REFER: "derivar", NONE: "ignorado"},
+ startOver: "Empezar de nuevo (borra todo)", resetConfirm: "Toca otra vez para borrar todo",
+ outcomeT: "Gracias por contarlo", toPath: "Ir a mi camino",
+ c0: "¿Cuánto te duele ahora?", c1: "¿Qué tan fáciles se sintieron los movimientos?",
+ ease: {1: "muy difíciles", 2: "difíciles", 3: "normales", 4: "fáciles", 5: "muy fáciles"},
+ c2: "¿Algo te dolió durante la lección?", yes: "Sí", no: "No", c2step: "¿En qué paso? (opcional)", dontKnow: "No sé / no importa",
+ stepWord: (n, t) => "Paso " + n + ": " + (t.length > 48 ? t.slice(0, 48) + "…" : t),
+ c3: "¿Alguna señal de alerta nueva?", c3hint: "Algo que no tenías antes de la lección o que apareció después.",
+ c3none: "No, ninguna", c3doctor: "Para ver a un médico", c3emerg: "Urgente", checkinOf: (n, t) => "Chequeo " + n + " de " + t, cFinish: "Terminar el chequeo",
+ out: {
+  better: t => "Muy bien. La próxima vez: «" + t + "».",
+  sameRepeat: "Sin cambio claro. La próxima vez: repetir esta lección una vez más, con más suavidad.",
+  sameMove: t => "Sin cambio claro después de repetir. Sigue con «" + t + "» y coméntalo con tu maestro.",
+  worseRepeat: "Hoy fue demasiado. La próxima vez: repetir esta lección con más suavidad, y para ante la primera molestia.",
+  worseBack: t => "Hoy fue demasiado. La próxima vez: un paso atrás, «" + t + "», con suavidad.",
+  blocked: t => "Esta lección queda en pausa para revisarla con un maestro. La próxima vez: «" + t + "», con suavidad.",
+  finished: "Terminaste las lecciones que se podían ofrecer. Comenta el camino con un maestro.",
+  reoffer: t => "Además, se vuelve a ofrecer una lección aplazada: «" + t + "»."
+ },
+ gentleLabel: "Hoy, suave:", chairLabel: "En silla:", beginLesson: "Empezar la lección", nSteps: n => n + " pasos",
+ stepOf: (n, t) => "Paso " + n + " de " + t, rest: "Descanso", prev: "Anterior", pause: "Pausa", resume: "Seguir", nextStep: "Siguiente", finish: "Terminar",
+ readAloud: "Leer en voz alta", noVoice: "No hay voz en español en este dispositivo: la lección se muestra solo como texto, con pausas.",
+ stopLesson: "Salir de la lección", listening: "Escuchando…", doneCount: "Listo", paused: "en pausa"
+},
+eng: {
+ tages: {back: "acostado boca arriba", flexion: "flexión", kneeling: "de rodillas", sitting: "sentado", rotation: "rotación", stomach: "boca abajo", extension: "extensión", standing: "de pie"},
+ red: {saddle: "Entumecimiento entre las piernas (zona de silla de montar)", bladder: "Pérdida nueva del control de la vejiga o del intestino", weak: "Debilidad en las dos piernas, o debilidad que va empeorando",
+  numb: "Entumecimiento, hormigueo o debilidad en una pierna o pie", injury: "Una caída o lesión en las últimas semanas", night: "Dolor constante de noche que ninguna posición alivia",
+  fever: "Fiebre o malestar general junto con el dolor", weightloss: "Pérdida de peso sin explicación", cancer: "Antecedentes de cáncer", bone: "Osteoporosis, o uso prolongado de esteroides",
+  immune: "Sistema inmune débil, o una infección", pregnant: "Embarazo"},
+ worse: {bending: "Inclinarme hacia adelante", sitting: "Estar sentado", lyingBack: "Estar acostado boca arriba", standing: "Estar de pie o caminar", arching: "Arquear la espalda hacia atrás"},
+ steName: {done: "hecha", blocked: "bloqueada", deferred: "aplazada", held: "en espera", queued: "en cola", now: "siguiente"},
+ R1a: l => "R1a Señal de emergencia (" + l.join("; ") + "): ninguna lección. Buscar atención médica urgente ahora.",
+ R1b: l => "R1b Señal de alerta (" + l.join("; ") + "): el camino no empieza. Primero ver a un médico.",
+ R2: "R2 Dolor 9 o 10: el camino no empieza. Primero ver a un profesional.",
+ R3: "R3 Dolor 7 o más: modo suave (menos repeticiones, descansos más largos, imaginar el movimiento en vez de hacerlo, omitir los pasos rápidos), descansos +50%.",
+ R4: "R4 Menos de 12 minutos: versión corta (el movimiento de referencia, unas pocas variaciones, un descanso, la referencia otra vez, y luego ponerse de pie o caminar).",
+ R5: (w, tags) => "R5 Empeora con: " + w.map(x => x.toLowerCase()).join(", ") + ". Las lecciones que usan «" + tags + "» se aplazan, no se eliminan: se ofrecen de nuevo después de chequeos mejores.",
+ R6none: "R6 Todas las lecciones están aplazadas o en espera para esta persona: el camino no empieza. Revisión con un maestro.",
+ R6shift: t => "R6 El inicio pasó a «" + t + "» porque las lecciones anteriores están aplazadas o en espera.",
+ reasonDeferred: (hurt, tags) => "Aplazada: " + (hurt ? "dolió en este programa. " : "") + (tags ? "usa «" + tags + "», que te empeora. " : "") + "Se ofrece de nuevo después de chequeos mejores.",
+ reasonHeld: (maxPain, prev, minBetter) => "En espera: " + (maxPain != null ? "espera hasta que el dolor sea " + maxPain + " o menos (ahora " + prev + "). " : "") + (minBetter ? "necesita " + minBetter + " chequeos mejores antes." : ""),
+ reasonBlocked: "Bloqueada: empeoró otra vez en un segundo intento. Necesita un maestro.",
+ ignored: stop => "Chequeo ignorado: el camino ya está " + (stop ? "detenido (" + stop + ")" : "terminado") + ". Nada avanza.",
+ lessonDone: (title, prev, pain, delta, rise, ease, hurt) => "Lección hecha: " + title + ". Dolor de " + prev + " a " + pain + " (cambio " + (delta > 0 ? "+" : "") + delta + ", total desde el inicio " + (rise > 0 ? "+" : "") + rise + "), facilidad " + ease + "/5" + (hurt ? ", algo dolió" : "") + ".",
+ R7: (em, label) => "R7 Síntoma nuevo de alerta" + (label ? " («" + label + "»)" : "") + (em ? " (nivel de emergencia): buscar atención urgente ya" : ": ver a un médico") + ". El camino se detiene y los chequeos siguientes no pueden reiniciarlo.",
+ R8: "R8 Dolor 9 o más después de la lección: el camino se detiene. Ver a un profesional.",
+ R9: (why, n) => "R9 Peor porque " + {hurt: "algo dolió", delta2: "el dolor subió 2 o más", rise3: "el dolor está 3 o más por encima del inicio", easeLow: "el dolor subió y la facilidad es baja"}[why] + " (peor " + n + " veces en total).",
+ R10: "R10 Peor dos veces en los últimos cuatro chequeos, aunque haya habido uno mejor en medio: el camino se pausa y se le dice a la persona que vea a un profesional.",
+ R11b: "R11b Esta lección era un segundo intento y empeoró otra vez: queda bloqueada y marcada para un maestro. Modo suave activado.",
+ R11: step => "R11 La lección no cuenta como hecha y se aplaza. Modo suave activado. Paso que dolió, para el maestro: " + (step || "no indicado") + ".",
+ R11a: t => "R11a Un paso atrás: repetir «" + t + "» con suavidad.",
+ R11aNone: "R11a No hay lección anterior: se ofrece la siguiente permitida, con suavidad.",
+ R12: "R12 Mejor (el dolor bajó, o facilidad 4+ sin que el dolor suba): seguir.",
+ R13: "R13 Dolor 4 o menos: modo suave desactivado.",
+ R14: t => "R14 Dos chequeos mejores más: una lección aplazada, «" + t + "», se ofrece de nuevo con el recordatorio de parar ante la molestia. Las demás siguen aplazadas.",
+ R15: left => "R15 No queda ninguna lección en cola." + (left.length ? " No ofrecidas: " + left.join("; ") + ". Revisión con un maestro." : " Ofrecer de nuevo las favoritas y una revisión con un maestro."),
+ R16: "R16 Sin cambio claro: repetir esta lección una vez, con más suavidad.",
+ R17: "R17 Igual después de repetir: seguir, y decirle a la persona que lo hable con su maestro."
+}};
+
+</script>
+<script>
+
+const ORDER = ["head","shoulders_pelvis","clock","swivel","elbow_knee","worm","hip_back"];
+const PROGRAM = ORDER.filter(id => LESSONS[id]).map(id => ({
+  id, min: LESSONS[id].min, tags: LESSONS[id].tags || [],
+  maxPain: LESSONS[id].maxPain == null ? null : LESSONS[id].maxPain,
+  minBetter: LESSONS[id].minBetter || null, optional: !!LESSONS[id].optional
+}));
+const E = STR.eng;
+const titleOf = L => LESSONS[L.id][LANG].title;
+const whyOf = L => LESSONS[L.id][LANG].why;
+
+const RED = [
+  ["saddle","emergency"],["bladder","emergency"],["weak","emergency"],
+  ["numb","doctor"],["injury","doctor"],["night","doctor"],["fever","doctor"],["weightloss","doctor"],
+  ["cancer","doctor"],["bone","doctor"],["immune","doctor"],["pregnant","doctor"]];
+const WORSE = ["bending","sitting","lyingBack","standing","arching"];
+const DEFER = {bending:["flexion"], sitting:["sitting"], lyingBack:["back"], standing:["standing"], arching:["extension"]};
+
+const avoidTags = w => new Set((w || []).flatMap(k => DEFER[k] || []));
+const tg = a => a.map(x => E.tages[x] || x).join(", ");
+
+function plan(inp) {
+  const rules = [], flags = inp.red || [];
+  const em = RED.filter(r => flags.includes(r[0]) && r[1] === "emergency");
+  const dr = RED.filter(r => flags.includes(r[0]) && r[1] === "doctor");
+  if (em.length) { rules.push(E.R1a(em.map(r => E.red[r[0]]))); return {stop:"emergency", rules}; }
+  if (dr.length) { rules.push(E.R1b(dr.map(r => E.red[r[0]]))); return {stop:"red", rules}; }
+  if (inp.pain >= 9) { rules.push(E.R2); return {stop:"pain", rules}; }
+  const gentle = inp.pain >= 7, short = inp.minutes < 12;
+  if (gentle) rules.push(E.R3);
+  if (short) rules.push(E.R4);
+  const av = avoidTags(inp.worse);
+  if (av.size) rules.push(E.R5((inp.worse || []).map(k => E.worse[k]), tg([...av])));
+  const st = startState(inp, {gentle, short});
+  if (st.idx < 0) { rules.push(E.R6none); return {stop:"none", rules}; }
+  if (st.idx > 0) rules.push(E.R6shift(titleOf(PROGRAM[st.idx])));
+  return {stop:null, rules, gentle, short, state:st};
+}
+
+function startState(inp, o) {
+  const st = {idx:-1, done:new Set(), hurt:new Set(), blocked:new Set(), allow:new Set(), pending:null,
+    worseCount:0, recent:[], repeated:false, gentle:!!o.gentle, short:!!o.short, startPain:inp.pain,
+    prev:inp.pain, better:0, avoid:avoidTags(inp.worse), history:[], finished:false, stop:null, log:[]};
+  st.idx = pickNext(st);
+  return st;
+}
+
+function statusOf(st, L) {
+  if (st.done.has(L.id)) return "done";
+  if (st.blocked.has(L.id)) return "blocked";
+  const hit = L.tags.some(t => st.avoid.has(t)) || st.hurt.has(L.id);
+  if (hit && !st.allow.has(L.id)) return "deferred";
+  if (L.maxPain != null && st.prev > L.maxPain) return "held";
+  if (L.minBetter && st.better < L.minBetter) return "held";
+  return "queued";
+}
+
+function reasonOf(st, L) {
+  const s = statusOf(st, L);
+  if (s === "deferred") return E.reasonDeferred(st.hurt.has(L.id), tg(L.tags.filter(t => st.avoid.has(t))));
+  if (s === "held") return E.reasonHeld(
+    L.maxPain != null && st.prev > L.maxPain ? L.maxPain : null, st.prev,
+    L.minBetter && st.better < L.minBetter ? L.minBetter : null);
+  if (s === "blocked") return E.reasonBlocked;
+  return whyOf(L);
+}
+
+function pickNext(st) {
+  if (st.pending && statusOf(st, PROGRAM.find(l => l.id === st.pending)) === "queued")
+    return PROGRAM.findIndex(l => l.id === st.pending);
+  return PROGRAM.findIndex(L => statusOf(st, L) === "queued");
+}
+
+function checkin(st0, c) {
+  const s = Object.assign({}, st0);
+  ["done","hurt","blocked","allow"].forEach(k => s[k] = new Set(st0[k]));
+  s.avoid = new Set(st0.avoid); s.recent = [...st0.recent]; s.history = [...st0.history];
+  const t = [];
+  if (s.stop || s.finished) { t.push(E.ignored(s.stop)); return {state:s, decision:"NONE", trace:t}; }
+  const L = PROGRAM[s.idx], delta = c.pain - s.prev, rise = c.pain - s.startPain;
+  t.push(E.lessonDone(titleOf(L), s.prev, c.pain, delta, rise, c.ease, c.hurt));
+  let decision;
+  if (c.redNew) {                                                      // R7
+    s.stop = c.redNew === "emergency" ? "emergency" : "red"; decision = "STOP";
+    t.push(E.R7(c.redNew === "emergency", c.redLabel));
+  } else if (c.pain >= 9) {                                            // R8
+    s.stop = "pain"; decision = "STOP"; t.push(E.R8);
+  } else {
+    const worse = c.hurt || delta >= 2 || rise >= 3 || (delta >= 1 && c.ease <= 2);
+    const better = !worse && (delta <= -1 || (c.ease >= 4 && delta <= 0));
+    if (worse) {
+      decision = "WORSE"; s.worseCount++; s.recent.push("W");
+      const why = c.hurt ? "hurt" : delta >= 2 ? "delta2" : rise >= 3 ? "rise3" : "easeLow";
+      t.push(E.R9(why, s.worseCount));
+      if (s.recent.slice(-4).filter(x => x === "W").length >= 2) {     // R10
+        s.stop = "refer"; decision = "REFER"; t.push(E.R10);
+      } else if (s.pending === L.id) {                                 // R11b
+        s.blocked.add(L.id); s.pending = null; t.push(E.R11b); s.gentle = true;
+        const n = pickNext(s); s.idx = n >= 0 ? n : s.idx;
+      } else {                                                         // R11, R11a
+        s.gentle = true; s.hurt.add(L.id); s.repeated = false;
+        const prevLesson = s.history.length ? PROGRAM.find(l => l.id === s.history[s.history.length - 1].lesson) : null;
+        t.push(E.R11(c.hurtStep));
+        if (prevLesson) {
+          s.idx = PROGRAM.indexOf(prevLesson); s.done.delete(prevLesson.id); t.push(E.R11a(titleOf(prevLesson)));
+        } else {
+          const n = pickNext(s); s.idx = n >= 0 ? n : s.idx; t.push(E.R11aNone);
+        }
+      }
+    } else if (better) {                                               // R12 - R14
+      decision = "BETTER"; s.recent.push("B"); s.better++; t.push(E.R12);
+      s.done.add(L.id); if (s.pending === L.id) s.pending = null;
+      if (s.gentle && c.pain <= 4) { s.gentle = false; t.push(E.R13); }
+      if (s.better % 2 === 0 && !s.pending) {
+        const d = PROGRAM.find(x => statusOf(Object.assign({}, s, {prev:c.pain}), x) === "deferred");
+        if (d) { s.allow.add(d.id); s.pending = d.id; t.push(E.R14(titleOf(d))); }
+      }
+      s.repeated = false;
+    } else {                                                           // R16, R17
+      decision = "SAME"; s.recent.push("S");
+      if (!s.repeated) { s.repeated = true; s.gentle = true; t.push(E.R16); }
+      else { t.push(E.R17); s.done.add(L.id); if (s.pending === L.id) s.pending = null; s.repeated = false; }
+    }
+  }
+  s.prev = c.pain; s.history.push({lesson:L.id, decision, pain:c.pain});
+  if (!s.stop) {
+    const n = pickNext(s);
+    if (decision === "SAME" && s.repeated) s.idx = PROGRAM.indexOf(L);
+    else if (n < 0) {                                                  // R15
+      s.finished = true;
+      const left = PROGRAM.filter(x => !s.done.has(x.id));
+      t.push(E.R15(left.map(x => titleOf(x) + " (" + E.steName[statusOf(Object.assign({}, s), x)] + ")")));
+    } else s.idx = n;
+  }
+  return {state:s, decision, trace:t};
+}
+
+</script>
+<script>
+const U = STR.ui;
+const KEY = "move_pilot_v1_" + LANG;
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
+
+function blank() {
+  return {screen:"welcome", qi:0, q:{pain:null, minutes:null, worse:[], chair:null, red:[]},
+    st:null, stop:null, planRules:[], traces:[], last:null, speak:true, lessonId:null, c:null, ci:0};
+}
+const SETS = ["done","hurt","blocked","allow","avoid"];
+const freeze = st => st && Object.assign({}, st, ...SETS.map(k => ({[k]: [...st[k]]})));
+const thaw = st => st && Object.assign({}, st, ...SETS.map(k => ({[k]: new Set(st[k])})));
+function load() {
+  try {
+    const j = JSON.parse(localStorage.getItem(KEY));
+    if (j && j.v === 1) { const s = Object.assign(blank(), j); s.st = thaw(j.st); if (s.screen === "lesson") s.screen = "path"; return s; }
+  } catch (e) {}
+  return blank();
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(Object.assign({}, S, {v:1, st:freeze(S.st)}))); } catch (e) {} }
+let S = load();
+
+function go(screen) {
+  if (screen !== "lesson" && run) endRun();
+  S.screen = screen; save(); render(); window.scrollTo(0, 0);
+  const h = $("#app h1, #app h2"); if (h) { h.tabIndex = -1; h.focus({preventScroll:true}); }
+}
+function render() {
+  const showBar = !(S.screen === "welcome" || S.screen === "q");
+  $("#bar").hidden = !showBar;
+  $("#app").innerHTML = (SCREENS[S.screen] || SCREENS.welcome)();
+}
+const nav = (back, next, nextOk) => `<div class="nav">${back ? `<button data-act="${back[0]}">${esc(back[1])}</button>` : "<span></span>"}
+  <button class="primary" data-act="${next[0]}" ${nextOk === false ? "disabled" : ""}>${esc(next[1])}</button></div>`;
+const opt = (k, v, label, on) => `<button class="opt" aria-pressed="${on}" data-act="set" data-k="${k}" data-v="${v}">${esc(label)}</button>`;
+const check = (k, v, label, on, extra) => `<label class="check"><input type="checkbox" data-act="tog" data-k="${k}" data-v="${v}" ${on ? "checked" : ""}><span>${esc(label)}${extra || ""}</span></label>`;
+const range = (n0, n1) => Array.from({length:n1 - n0 + 1}, (_, i) => n0 + i);
+
+const SCREENS = {
+  welcome() {
+    return `<h1>${esc(U.welcomeTitle)}</h1><p class="lead">${esc(U.welcomeLead)}</p>
+      <ul class="plain">${U.welcomeBullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+      <p class="note">${esc(U.pilotNote)}</p>
+      <div class="nav"><span></span><button class="primary" data-act="beginQ">${esc(U.begin)}</button></div>`;
+  },
+  q() {
+    const q = S.q, i = S.qi, total = 5;
+    let body, ok = true;
+    if (i === 0) {
+      body = `<h1>${esc(U.q0)}</h1><p class="help">${esc(U.q0hint)}</p><div class="grid">${range(0, 10).map(n => opt("pain", n, n, q.pain === n)).join("")}</div>`;
+      ok = q.pain != null;
+    } else if (i === 1) {
+      body = `<h1>${esc(U.q1)}</h1><div class="grid big">${[8,10,12,15,20].map(n => opt("minutes", n, n + " " + U.minShort, q.minutes === n)).join("")}</div>`;
+      ok = q.minutes != null;
+    } else if (i === 2) {
+      body = `<h1>${esc(U.q2)}</h1><p class="help">${esc(U.q2hint)}</p><div class="stack">${WORSE.map(k => check("worse", k, E.worse[k], q.worse.includes(k))).join("")}</div>`;
+    } else if (i === 3) {
+      body = `<h1>${esc(U.q3)}</h1><div class="stack">${opt("chair", "floor", U.floor, q.chair === false)}${opt("chair", "chair", U.chair, q.chair === true)}</div><p class="help">${esc(U.q3hint)}</p>`;
+      ok = q.chair != null;
+    } else {
+      body = `<h1>${esc(U.q4)}</h1><p class="help">${esc(U.q4hint)}</p><div class="stack">${RED.map(r => check("red", r[0], E.red[r[0]], q.red.includes(r[0]), r[1] === "emergency" ? ` <b class="tag urgent">${esc(U.urgent)}</b>` : "")).join("")}</div>`;
+    }
+    return `<p class="help">${esc(U.qOf(i + 1, total))}</p><div class="prog"><i style="inline-size:${(i + 1) / total * 100}%"></i></div>${body}
+      ${nav(["qBack", U.back], [i === total - 1 ? "qDone" : "qNext", i === total - 1 ? U.seePath : U.next], ok)}`;
+  },
+  path() {
+    const st = S.st, parts = [];
+    if (S.stop) parts.push(stopCard(S.stop));
+    else {
+      parts.push(`<h1>${esc(U.pathTitle)}</h1>`);
+      if (st.gentle) parts.push(`<p class="note">${esc(U.modeGentle)}</p>`);
+      if (st.short) parts.push(`<p class="note">${esc(U.modeShort)}</p>`);
+      if (S.last) parts.push(`<p class="lastline">${esc(U.lastTime)} ${esc(S.last)}</p>`);
+      if (st.finished) parts.push(`<div class="card"><h2>${esc(U.finishedT)}</h2><p>${esc(U.finishedB)}</p></div>`);
+      parts.push(`<ol class="path">${PROGRAM.map(L => pathItem(L)).join("")}</ol>`);
+      if (!st.finished) parts.push(`<button class="primary big" data-act="start">${esc(U.startNext)}</button><p class="help center">${esc(U.stopHint)}</p>`);
+    }
+    
+    parts.push(`<button class="quiet" data-act="reset">${esc(U.startOver)}</button>`);
+    return parts.join("");
+  },
+  lesson() { return run && run.i < 0 ? lessonIntro() : stepView(); },
+  checkin() { return checkinView(); },
+  outcome() {
+    return `<h1>${esc(U.outcomeT)}</h1><div class="card"><p class="bigtext">${esc(S.last)}</p></div>
+      <div class="nav"><span></span><button class="primary" data-act="path">${esc(U.toPath)}</button></div>`;
+  }
+};
+
+function stopCard(reason) {
+  const t = U.stop[reason] || U.stop.pain;
+  return `<div class="card stopcard ${reason === "emergency" ? "emerg" : ""}"><h1>${esc(t.t)}</h1>${t.b.map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
+}
+
+function lessonMinutes(id) {
+  const s = stepsFor(id).reduce((a, x) => a + x.p, 0);
+  return Math.max(1, Math.round(s / 60));
+}
+function pathItem(L) {
+  const st = S.st, cur = !st.finished && PROGRAM[st.idx] === L;
+  const s = statusOf(st, L);
+  const key = s === "done" ? "done" : cur ? "next" : s === "queued" ? "later" : s === "held" ? "waiting" : s;
+  let why = reasonOf(st, L);
+  if (st.pending === L.id && s === "queued") why += " " + U.reoffered;
+  const chair = S.q.chair && LESSONS[L.id].chair ? `<p class="chairnote">${esc(LESSONS[L.id].chair[LANG])}</p>` : "";
+  return `<li class="les ${key}"><div class="ttl"><b>${esc(titleOf(L))}</b><span class="pill ${key}">${esc(U.status[key])}</span></div>
+    <div class="help">${esc(U.about(lessonMinutes(L.id)))}</div><p class="why">${esc(why)}</p>${chair}</li>`;
+}
+
+function teacherPanel() {
+  const st = S.st;
+  const list = a => a.length ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="help">${esc(U.tNone)}</p>`;
+  let h = `<details class="teacher"><summary>${esc(U.teacherT)}</summary><div class="tbody"><p class="help">${esc(U.teacherIntro)}</p>
+    <h3>${esc(U.tStart)}</h3>${list(S.planRules)}`;
+  h += `<h3>${esc(U.tChecks)}</h3>`;
+  h += S.traces.length ? S.traces.map((t, n) => `<h4>${esc(U.tCheck(n + 1, t.title, U.decision[t.decision] || t.decision))}</h4>${list(t.lines)}`).join("") : `<p class="help">${esc(U.tNone)}</p>`;
+  if (st) {
+    h += `<h3>${esc(U.tState)}</h3><ul><li>${esc(U.tMode(st.gentle, st.short, st.better, st.prev))}</li>
+      <li>${esc(U.tHistory)} ${esc(st.recent.join(" ") || "-")}</li>
+      ${PROGRAM.map(L => `<li>${esc(titleOf(L))}: <b>${esc(E.steName[statusOf(st, L)])}</b></li>`).join("")}</ul>`;
+  }
+  return h + `</div></details>`;
+}
+
+function checkinView() {
+  const c = S.c, i = S.ci, total = 4;
+  let body, ok = true;
+  if (i === 0) {
+    body = `<h1>${esc(U.c0)}</h1><p class="help">${esc(U.q0hint)}</p><div class="grid">${range(0, 10).map(n => opt("cpain", n, n, c.pain === n)).join("")}</div>`;
+    ok = c.pain != null;
+  } else if (i === 1) {
+    body = `<h1>${esc(U.c1)}</h1><div class="stack">${range(1, 5).map(n => opt("cease", n, n + " - " + U.ease[n], c.ease === n)).join("")}</div>`;
+    ok = c.ease != null;
+  } else if (i === 2) {
+    const steps = stepsFor(S.lessonId);
+    body = `<h1>${esc(U.c2)}</h1><div class="stack">${opt("churt", "no", U.no, c.hurt === false)}${opt("churt", "yes", U.yes, c.hurt === true)}</div>
+      ${c.hurt ? `<label class="help" for="hs">${esc(U.c2step)}</label><select id="hs" data-act="hs"><option value="">${esc(U.dontKnow)}</option>${steps.map((s, n) => `<option value="${n + 1}" ${c.hurtStep === U.stepWord(n + 1, s.text) ? "selected" : ""}>${esc(U.stepWord(n + 1, s.text))}</option>`).join("")}</select>` : ""}`;
+    ok = c.hurt != null;
+  } else {
+    const grp = (tier, label) => `<optgroup label="${esc(label)}">${RED.filter(r => r[1] === tier).map(r => `<option value="${r[0]}" ${c.redId === r[0] ? "selected" : ""}>${esc(E.red[r[0]])}</option>`).join("")}</optgroup>`;
+    body = `<h1>${esc(U.c3)}</h1><p class="help">${esc(U.c3hint)}</p>
+      <select id="rn" data-act="rn" aria-label="${esc(U.c3)}"><option value="">${esc(U.c3none)}</option>${grp("doctor", U.c3doctor)}${grp("emergency", U.c3emerg)}</select>`;
+  }
+  return `<p class="help">${esc(U.checkinOf(i + 1, total))}</p><div class="prog"><i style="inline-size:${(i + 1) / total * 100}%"></i></div>${body}
+    ${nav(["cBack", U.back], [i === total - 1 ? "cDone" : "cNext", i === total - 1 ? U.cFinish : U.next], ok)}`;
+}
+
+function finishCheckin() {
+  const c = S.c, before = S.st, L = PROGRAM[before.idx];
+  const tier = c.redId ? RED.find(r => r[0] === c.redId)[1] : null;
+  const r = checkin(before, {pain:c.pain, ease:c.ease, hurt:!!c.hurt, hurtStep:c.hurtStep || "", redNew:tier, redLabel:c.redId ? E.red[c.redId] : ""});
+  const n = r.state, next = n.finished ? null : PROGRAM[n.idx], O = U.out;
+  S.traces.push({title:titleOf(L), decision:r.decision, lines:r.trace});
+  S.st = n; S.stop = n.stop; S.c = null;
+  let msg;
+  if (n.stop) msg = "";
+  else if (r.decision === "BETTER") msg = next ? O.better(titleOf(next)) : O.finished;
+  else if (r.decision === "SAME") msg = n.repeated ? O.sameRepeat : next ? O.sameMove(titleOf(next)) : O.finished;
+  else if (n.blocked.has(L.id)) msg = next ? O.blocked(titleOf(next)) : O.finished;
+  else msg = !next ? O.finished : next.id === L.id ? O.worseRepeat : O.worseBack(titleOf(next));
+  if (n.pending && n.pending !== before.pending) msg += " " + O.reoffer(titleOf(PROGRAM.find(x => x.id === n.pending)));
+  S.last = msg || null;
+  go(n.stop ? "path" : "outcome");
+}
+
+let run = null;   // {id, steps, i, left, paused, phase, timer, fallback, token, wl}
+function stepsFor(id) {
+  let a = LESSONS[id].steps.slice();
+  if (S.st.short) { const b = a.filter(s => s.short); if (b.length) a = b; }
+  if (S.st.gentle) { const b = a.filter(s => !s.fast); if (b.length) a = b; }
+  return a.map(s => ({kind:s.kind, text:s[LANG], p:Math.round(s.p * (S.st.gentle && s.kind === "rest" ? 1.5 : 1))}));
+}
+function startLesson() {
+  const id = PROGRAM[S.st.idx].id;
+  run = {id, steps:stepsFor(id), i:-1, left:0, paused:false, phase:"", token:0, voiceOk:!!pickVoice()};
+  S.lessonId = id; go("lesson");
+}
+function lessonIntro() {
+  const D = LESSONS[run.id][LANG], gentle = S.st.gentle;
+  const chair = S.q.chair && LESSONS[run.id].chair;
+  return `<h1>${esc(D.title)}</h1><p class="help">${esc(D.pos)} - ${esc(U.about(lessonMinutes(run.id)))} - ${esc(U.nSteps(run.steps.length))}</p>
+    <div class="card"><p>${esc(D.why)}</p></div>
+    ${gentle ? `<p class="note"><b>${esc(U.gentleLabel)}</b> ${esc(LESSONS[run.id].gentle[LANG])}</p>` : ""}
+    ${chair ? `<p class="note chair"><b>${esc(U.chairLabel)}</b> ${esc(chair[LANG])}</p>` : ""}
+    <p class="note">${esc(U.stopHint)}</p><p class="help">${esc(D.credit)}</p>
+    <div class="nav"><button data-act="path">${esc(U.back)}</button><button class="primary" data-act="beginLesson">${esc(U.beginLesson)}</button></div>`;
+}
+function stepView() {
+  const s = run.steps[run.i], n = run.steps.length, last = run.i === n - 1;
+  return `<div class="player ${s.kind === "rest" ? "rest" : ""}">
+    <div class="meta"><span>${esc(U.stepOf(run.i + 1, n))}</span><span class="lname">${esc(LESSONS[run.id][LANG].title)}</span></div>
+    <div class="prog"><i style="inline-size:${(run.i + 1) / n * 100}%"></i></div>
+    ${s.kind === "rest" ? `<p class="restlabel">${esc(U.rest)}</p>` : ""}
+    <p class="steptext" id="stepText">${esc(s.text)}</p>
+    <div class="count" id="cd" role="timer" aria-live="off"></div>
+    <div class="ctl">
+      <button data-act="prev" aria-label="${esc(U.prev)}" ${run.i === 0 ? "disabled" : ""}><span class="arr">&#8249;</span> ${esc(U.prev)}</button>
+      <button id="pp" data-act="pause">${esc(run.paused ? U.resume : U.pause)}</button>
+      <button id="nx" class="${last ? "primary" : ""}" data-act="${last ? "finishLesson" : "nextStep"}">${esc(last ? U.finish : U.nextStep)} ${last ? "" : '<span class="arr">&#8250;</span>'}</button>
+    </div>
+    ${run.voiceOk ? check("speak", "1", U.readAloud, S.speak) : `<p class="help">${esc(U.noVoice)}</p>`}
+    <button class="quiet" data-act="path">${esc(U.stopLesson)}</button></div>`;
+}
+function enterStep(i) {
+  clearTimeout(run.timer); clearTimeout(run.fallback); run.token++;
+  run.i = i; run.paused = false; run.phase = "read"; render(); window.scrollTo(0, 0); lock();
+  const s = run.steps[i];
+  const count = extra => { run.phase = "count"; run.left = s.p + (extra || 0); tick(); };
+  if (speakStep(s.text, () => count(0))) setCd(U.listening);
+  else count(Math.ceil(s.text.length / 16));      // no voice: add reading time to the pause
+}
+function setCd(t) { const e = $("#cd"); if (e) e.textContent = t; }
+function tick() {
+  if (!run || run.paused) return;
+  if (run.left <= 0) {
+    if (run.i < run.steps.length - 1) enterStep(run.i + 1);
+    else { setCd(U.doneCount); const b = $("#nx"); if (b) b.classList.add("primary"); }
+    return;
+  }
+  setCd(fmt(run.left));
+  run.timer = setTimeout(() => { run.left--; tick(); }, 1000);
+}
+function togglePause() {
+  if (!run) return;
+  if (!run.paused) {
+    run.paused = true; run.token++; clearTimeout(run.timer); clearTimeout(run.fallback); cancelSpeech();
+    const b = $("#pp"); if (b) b.textContent = U.resume;
+    if (run.phase === "count") setCd(fmt(run.left) + " - " + U.paused);
+  } else {
+    const b = $("#pp"); if (b) b.textContent = U.pause;
+    if (run.phase === "read") enterStep(run.i); else { run.paused = false; tick(); }
+  }
+}
+function endRun() {
+  if (!run) return;
+  clearTimeout(run.timer); clearTimeout(run.fallback); run.token++; cancelSpeech();
+  try { if (run.wl) run.wl.release(); } catch (e) {}
+  run = null;
+}
+function finishLesson() {
+  const id = run.id; endRun();
+  S.lessonId = id; S.c = {pain:null, ease:null, hurt:null, hurtStep:"", redId:""}; S.ci = 0; go("checkin");
+}
+
+function pickVoice() {
+  try {
+    if (!("speechSynthesis" in window)) return null;
+    const want = LANG === "he" ? ["he", "iw"] : ["es"], vs = speechSynthesis.getVoices() || [];
+    const m = vs.filter(v => v.lang && want.includes(v.lang.toLowerCase().replace("_", "-").split("-")[0]));
+    const exact = LANG === "he" ? "he-il" : "es-es";
+    return m.find(v => v.lang.toLowerCase().replace("_", "-") === exact) || m[0] || null;
+  } catch (e) { return null; }
+}
+function speakStep(text, done) {
+  const v = S.speak && pickVoice();
+  if (!v) return false;
+  const token = run.token;
+  try {
+    cancelSpeech();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = 0.92;
+    let fired = false;
+    const fin = () => { if (fired) return; fired = true; if (run && run.token === token && !run.paused) done(); };
+    u.onend = fin; u.onerror = fin;
+    speechSynthesis.speak(u);
+    run.fallback = setTimeout(fin, (text.length / 8 + 5) * 1000);   // in case onend never comes
+    return true;
+  } catch (e) { return false; }
+}
+function cancelSpeech() { try { if ("speechSynthesis" in window) speechSynthesis.cancel(); } catch (e) {} }
+async function lock() {
+  try { if (run && !run.wl && navigator.wakeLock) { run.wl = await navigator.wakeLock.request("screen"); run.wl.addEventListener("release", () => { if (run) run.wl = null; }); } } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && run) lock(); });
+try { speechSynthesis.onvoiceschanged = () => { if (run) run.voiceOk = !!pickVoice(); }; } catch (e) {}
+
+function finishQuestionnaire() {
+  const q = S.q, p = plan({pain:q.pain, minutes:q.minutes, worse:q.worse, red:q.red});
+  S.planRules = p.rules; S.st = p.state || null; S.stop = p.stop; S.traces = []; S.last = null;
+  go("path");
+}
+let armed = false;
+const ACTS = {
+  beginQ: () => { S.qi = 0; go("q"); },
+  qNext: () => { S.qi++; go("q"); },
+  qBack: () => { if (S.qi === 0) go("welcome"); else { S.qi--; go("q"); } },
+  qDone: finishQuestionnaire,
+  path: () => go("path"),
+  start: startLesson,
+  beginLesson: () => enterStep(0),
+  prev: () => run && run.i > 0 && enterStep(run.i - 1),
+  nextStep: () => run && enterStep(run.i + 1),
+  pause: togglePause,
+  finishLesson,
+  cNext: () => { S.ci++; go("checkin"); },
+  cBack: () => { if (S.ci > 0) { S.ci--; go("checkin"); } },
+  cDone: finishCheckin,
+  set(d) {
+    const k = d.k, v = d.v;
+    if (k === "pain" || k === "minutes") S.q[k] = Number(v);
+    else if (k === "chair") S.q.chair = v === "chair";
+    else if (k === "cpain") S.c.pain = Number(v);
+    else if (k === "cease") S.c.ease = Number(v);
+    else if (k === "churt") { S.c.hurt = v === "yes"; if (!S.c.hurt) S.c.hurtStep = ""; }
+    save(); const y = window.scrollY; render(); window.scrollTo(0, y);
+  },
+  reset(d, el) {
+    if (!armed) { armed = true; el.textContent = U.resetConfirm; setTimeout(() => { armed = false; if (el.isConnected) el.textContent = U.startOver; }, 5000); return; }
+    armed = false; S = blank(); go("welcome");
+  }
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.tagName === "INPUT" || b.tagName === "SELECT" || b.disabled) return;
+  const f = ACTS[b.dataset.act]; if (f) f(b.dataset, b);
+});
+document.addEventListener("change", e => {
+  const t = e.target, a = t.dataset && t.dataset.act;
+  if (t.dataset && t.dataset.k === "speak") {
+    S.speak = t.checked; save(); if (run) enterStep(run.i);
+  } else if (a === "tog") {
+    const arr = S.q[t.dataset.k], v = t.dataset.v, i = arr.indexOf(v);
+    if (t.checked && i < 0) arr.push(v); else if (!t.checked && i >= 0) arr.splice(i, 1);
+    save();
+  } else if (a === "hs") {
+    const n = Number(t.value);
+    S.c.hurtStep = n ? U.stepWord(n, stepsFor(S.lessonId)[n - 1].text) : ""; save();
+  } else if (a === "rn") { S.c.redId = t.value; save(); }
+});
+
+$("#appname").textContent = U.appName; $("#pathlink").textContent = U.myPath; document.title = U.appName;
+$("#pathlink").addEventListener("click", e => { e.preventDefault(); go("path"); });
+render();
+
+</script>
+</body>
+</html>
