@@ -727,13 +727,14 @@ function playClip(n, done) {
 }
 const pacer = (() => {
   let ac = null, g = null, oscs = [], t0 = 0, timer = null, on = false;
-  const unlock = () => { try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } };
+  const unlock = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone: play the tone even with the ring switch on silent
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } };
   function plan() {
     if (!on || !ac) return;
     let t = Math.max(ac.currentTime, plan.next || 0);
     while (t < ac.currentTime + 25) {
       const el = t - t0, per = el >= 60 ? 10 : 6.7 + 3.3 * el / 60, h = per / 2;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07, t + h);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + h);
       g.gain.exponentialRampToValueAtTime(0.0001, t + per); t += per;
     }
     plan.next = t; timer = setTimeout(plan, 10000);
@@ -743,8 +744,8 @@ const pacer = (() => {
     on() {
       if (on || !S.breath) return; unlock(); if (!ac) return; on = true;
       g = ac.createGain(); g.gain.value = 0.0001;
-      const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 600; f.connect(g); g.connect(ac.destination);
-      oscs = [[174, 1], [261, 0.35], [87, 0.5]].map(([hz, v]) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = "sine"; o.frequency.value = hz; a.gain.value = v; o.connect(a); a.connect(f); o.start(); return o; });
+      const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 1500; f.connect(g); g.connect(ac.destination);
+      oscs = [[174, 1], [348, 0.5], [522, 0.22], [261, 0.25]].map(([hz, v]) => { const o = ac.createOscillator(), a = ac.createGain(); o.type = "sine"; o.frequency.value = hz; a.gain.value = v; o.connect(a); a.connect(f); o.start(); return o; });
       t0 = ac.currentTime + 0.1; plan.next = t0; plan();
     },
     off() {
